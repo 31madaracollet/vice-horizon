@@ -95,6 +95,74 @@
     #endTitle { font-size: clamp(38px, 8vw, 68px); font-weight: 900; margin-bottom: 10px; }
     #endDesc { color: rgba(255,255,255,0.85); font-size: 15px; margin-bottom: 24px; max-width: 420px; }
     #restartBtn { cursor: pointer; border: none; border-radius: 999px; padding: 13px 34px; font-size: 15px; font-weight: 800; color: #160624; background: linear-gradient(90deg, #ffde59, #5ce1e6); }
+    /* Low-HP red pulse vignette */
+    #dmgVignette {
+      position: fixed; inset: 0; pointer-events: none; z-index: 15;
+      background: radial-gradient(circle, transparent 52%, rgba(255,35,75,0.62) 100%);
+      opacity: 0; transition: opacity 0.2s ease;
+    }
+    /* Custom GTA VI Clock & Platform Switch */
+    #clockPill {
+      font-variant-numeric: tabular-nums; letter-spacing: 0.08em; color: #ffde59;
+      font-size: 13px; border-color: rgba(255,222,89,0.35);
+    }
+    .mode-selector {
+      display: flex; gap: 8px; justify-content: center; margin-bottom: 18px;
+    }
+    .mode-pill {
+      cursor: pointer; border: 1px solid rgba(255,255,255,0.22);
+      background: rgba(16,8,34,0.68); color: rgba(255,255,255,0.8);
+      padding: 7px 14px; border-radius: 999px; font-size: 12px; font-weight: 700;
+      transition: all 0.16s ease;
+    }
+    .mode-pill.active {
+      background: linear-gradient(90deg, #ff5fa2, #4cc9f0);
+      color: #12051f; border-color: transparent; box-shadow: 0 4px 16px rgba(255,95,162,0.45);
+    }
+    #bestScoreTag {
+      font-size: 12px; font-weight: 700; color: #6ef29d; margin-bottom: 14px; letter-spacing: 0.04em;
+    }
+    /* Gear indicator */
+    #gearTag {
+      display: inline-block; font-size: 10px; font-weight: 900; padding: 2px 6px;
+      border-radius: 5px; background: rgba(255,222,89,0.2); color: #ffde59; margin-right: 4px;
+    }
+    /* Pause / Custom Settings Overlay */
+    #pauseModal {
+      position: fixed; inset: 0; z-index: 55; display: none;
+      align-items: center; justify-content: center;
+      background: rgba(8,4,18,0.72); backdrop-filter: blur(10px); padding: 20px;
+    }
+    #pauseModal.show { display: flex; }
+    .pause-card {
+      width: min(390px, 92vw);
+      background: linear-gradient(155deg, rgba(24,10,48,0.94), rgba(14,8,28,0.96));
+      border: 1px solid rgba(255,255,255,0.18);
+      box-shadow: 0 22px 60px rgba(0,0,0,0.6), 0 0 0 1px rgba(255,95,162,0.22);
+      border-radius: 20px; padding: 24px; text-align: center;
+    }
+    .pause-title {
+      font-size: 24px; font-weight: 900; letter-spacing: 0.06em; margin-bottom: 14px;
+      background: linear-gradient(90deg, #ffde59, #ff7eb6, #5ce1e6);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    }
+    .pause-row { margin: 12px 0; text-align: left; }
+    .pause-label { font-size: 11px; font-weight: 800; color: rgba(255,255,255,0.62); text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 6px; }
+    .pause-btns { display: flex; flex-wrap: wrap; gap: 6px; }
+    .p-btn {
+      flex: 1; min-width: 70px; cursor: pointer; border: 1px solid rgba(255,255,255,0.2);
+      background: rgba(255,255,255,0.08); color: #fff; font-size: 12px; font-weight: 700;
+      padding: 8px 10px; border-radius: 10px; transition: background 0.15s;
+    }
+    .p-btn:hover, .p-btn.active { background: linear-gradient(90deg, #ff5fa2, #4cc9f0); color: #12051f; border-color: transparent; }
+    /* Forced mobile / PC layout modes */
+    body.force-mobile #touchControls.active { display: flex !important; }
+    body.force-mobile #minimapWrap { width: 116px !important; height: 116px !important; }
+    body.force-mobile .bars-wrap { width: 116px !important; }
+    body.force-mobile .hud-bottom-left, body.force-mobile .hud-bottom-right { bottom: 108px !important; }
+    body.force-pc #touchControls { display: none !important; }
+    .t-btn.gas { background: rgba(43,224,114,0.32); border-color: rgba(43,224,114,0.75); }
+    .t-btn.brake { background: rgba(255,77,109,0.32); border-color: rgba(255,77,109,0.75); }
   </style>
 </head>
 <body>
@@ -103,6 +171,12 @@
     <div class="brand-tag">Leonida • Vice Beach • Open World</div>
     <h1 class="game-title">VICE<br>HORIZON</h1>
     <p class="game-sub">Gün batımı neonları, dalgalı okyanus shader'ı, sahil iskelesi, sürat teknesi, 4 aşamalı hikâye modu, drift fizikleri ve polis kovalamacasıyla Vice City esintili 3B açık dünya.</p>
+    <div id="bestScoreTag">En Yüksek Kazanç: $0</div>
+    <div class="mode-selector" role="group" aria-label="Platform Modu">
+      <button class="mode-pill active" data-platform="auto">Otomatik</button>
+      <button class="mode-pill" data-platform="pc">💻 PC Sürümü</button>
+      <button class="mode-pill" data-platform="mobile">📱 Mobil Sürümü</button>
+    </div>
     <button id="startBtn">Oyuna Başla</button>
     <div class="controls-grid">
       <span><b>W A S D</b> / Oklar — Sür / Yürü</span>
@@ -126,6 +200,7 @@
     </div>
     <div class="hud-top-right">
       <div class="stat-row">
+        <div class="pill" id="clockPill">🕒 18:30</div>
         <div class="pill"><span id="cashVal">$0</span></div>
         <div class="pill" id="wantedStars"><span class="star">★</span><span class="star">★</span><span class="star">★</span><span class="star">★</span><span class="star">★</span></div>
       </div>
@@ -133,6 +208,7 @@
         <button class="icon-btn" id="timeBtn">🌅 Gün Batımı</button>
         <button class="icon-btn" id="radioBtn">📻 Kapalı</button>
         <button class="icon-btn" id="muteBtn">🔊</button>
+        <button class="icon-btn" id="pauseBtn" title="Ayarlar / Duraklat (Esc)">⚙️</button>
       </div>
     </div>
     <div class="hud-bottom-left">
@@ -146,7 +222,7 @@
       <div id="interactHint">F — Araca Bin</div>
       <div id="speedCard">
         <div id="speedVal">0</div>
-        <div id="speedUnit">KM/S</div>
+        <div id="speedUnit"><span id="gearTag">N</span>KM/S</div>
         <div id="modeBadge">🚗 Pegassi Neon</div>
       </div>
     </div>
@@ -162,8 +238,39 @@
       <button class="t-btn sm" id="touchExit">F</button>
       <button class="t-btn sm" data-key="Space">DRF</button>
       <button class="t-btn sm" data-key="ShiftLeft">NOS</button>
-      <button class="t-btn" data-key="KeyS">▼</button>
-      <button class="t-btn" data-key="KeyW">▲</button>
+      <button class="t-btn sm" id="touchHorn">📯</button>
+      <button class="t-btn brake" data-key="KeyS">▼</button>
+      <button class="t-btn gas" data-key="KeyW">▲</button>
+    </div>
+  </div>
+  <div id="dmgVignette"></div>
+  <div id="pauseModal">
+    <div class="pause-card">
+      <div class="pause-title">VICE MENU</div>
+      <div class="pause-row">
+        <div class="pause-label">Arayüz Modu</div>
+        <div class="pause-btns">
+          <button class="p-btn active" data-platform="auto">Otomatik</button>
+          <button class="p-btn" data-platform="pc">PC</button>
+          <button class="p-btn" data-platform="mobile">Mobil</button>
+        </div>
+      </div>
+      <div class="pause-row">
+        <div class="pause-label">Zaman &amp; Döngü</div>
+        <div class="pause-btns">
+          <button class="p-btn" data-hour="6.5">Şafak</button>
+          <button class="p-btn" data-hour="12.5">Öğle</button>
+          <button class="p-btn" data-hour="18.7">Gün Batımı</button>
+          <button class="p-btn" data-hour="23.2">Gece</button>
+        </div>
+        <div class="pause-btns" style="margin-top:6px;">
+          <button class="p-btn active" id="autoCycleBtn">⏳ Otomatik Döngü: AÇIK</button>
+        </div>
+      </div>
+      <div class="pause-btns" style="margin-top:18px;">
+        <button class="p-btn active" id="resumeBtn">Devam Et</button>
+        <button class="p-btn" id="pauseRestartBtn">Baştan Başla</button>
+      </div>
     </div>
   </div>
   <div id="endModal">
@@ -646,11 +753,81 @@
       beaconPillar.position.y = 18; missionBeacon.add(beaconRing, beaconPillar); scene.add(missionBeacon);
 
       const state = {
-        started: false, over: false, inCar: true, activeCar: playerCar,
+        started: false, over: false, paused: false, inCar: true, activeCar: playerCar,
         px: playerCar.x, py: 0, pz: playerCar.z, vy: 0, onGround: true, coyoteTimer: 0,
-        pHeading: playerCar.heading, cash: 0, hp: 100, nitro: 100,
-        wanted: 0, wantedTimer: 0, elapsed: 0, shake: 0
+        pHeading: playerCar.heading, cash: 0, bestCash: 0, hp: 100, nitro: 100,
+        wanted: 0, wantedTimer: 0, elapsed: 0, shake: 0,
+        dayHour: 18.6, autoCycle: true, platformMode: 'auto'
       };
+      try { state.bestCash = Number(localStorage.getItem('vh_best_cash') || 0); } catch (_) {}
+      document.getElementById('bestScoreTag').textContent = 'En Yüksek Kazanç: $' + state.bestCash.toLocaleString('tr-TR');
+
+      function saveBestCash() {
+        if (state.cash > state.bestCash) {
+          state.bestCash = state.cash;
+          try { localStorage.setItem('vh_best_cash', String(state.bestCash)); } catch (_) {}
+          document.getElementById('bestScoreTag').textContent = 'En Yüksek Kazanç: $' + state.bestCash.toLocaleString('tr-TR');
+        }
+      }
+
+      function setPlatformMode(mode) {
+        state.platformMode = mode;
+        document.body.classList.remove('force-pc', 'force-mobile');
+        if (mode === 'pc') document.body.classList.add('force-pc');
+        if (mode === 'mobile') document.body.classList.add('force-mobile');
+        document.querySelectorAll('[data-platform]').forEach((b) => {
+          b.classList.toggle('active', b.dataset.platform === mode);
+        });
+      }
+
+      function togglePause(forceVal) {
+        if (!state.started || state.over) return;
+        state.paused = typeof forceVal === 'boolean' ? forceVal : !state.paused;
+        document.getElementById('pauseModal').classList.toggle('show', state.paused);
+      }
+
+      // Continuous 24-hour keyframe interpolation for Sky, Sun/Moon, Fog, GI & Building Glow
+      const DAY_KEYS = [
+        { h: 0,  top: '#060516', mid: '#15103a', hor: '#481a58', sun: '#a7c5ff', fog: '#160f2d', fd: 0.0044, hi: 0.45, si: 0.55, nf: 1.0 },
+        { h: 5,  top: '#0c0c26', mid: '#3a2252', hor: '#c2596e', sun: '#ff9e7d', fog: '#4a2b4a', fd: 0.0040, hi: 0.62, si: 0.9,  nf: 0.85 },
+        { h: 7,  top: '#245896', mid: '#7898c8', hor: '#ffd29d', sun: '#ffe8a8', fog: '#c2b6b0', fd: 0.0028, hi: 0.95, si: 1.9,  nf: 0.25 },
+        { h: 12, top: '#1d74be', mid: '#62b8e8', hor: '#d8f3fc', sun: '#fff8db', fog: '#a8dced', fd: 0.0023, hi: 1.08, si: 2.35, nf: 0.0 },
+        { h: 17, top: '#255c9e', mid: '#8a6fa8', hor: '#ffb37a', sun: '#ffe099', fog: '#c48f88', fd: 0.0029, hi: 0.96, si: 2.1,  nf: 0.3 },
+        { h: 19, top: '#24144c', mid: '#b8437f', hor: '#ff9d66', sun: '#ffe3a3', fog: '#bf6d82', fd: 0.0036, hi: 0.85, si: 1.95, nf: 0.6 },
+        { h: 21, top: '#09071d', mid: '#24144a', hor: '#6e2366', sun: '#ff66b5', fog: '#20113a', fd: 0.0042, hi: 0.52, si: 0.78, nf: 0.95 },
+        { h: 24, top: '#060516', mid: '#15103a', hor: '#481a58', sun: '#a7c5ff', fog: '#160f2d', fd: 0.0044, hi: 0.45, si: 0.55, nf: 1.0 }
+      ];
+      const _cA = new THREE.Color(), _cB = new THREE.Color();
+      function updateDayNight(hour) {
+        const h = ((hour % 24) + 24) % 24;
+        let k0 = DAY_KEYS[0], k1 = DAY_KEYS[1];
+        for (let i = 0; i < DAY_KEYS.length - 1; i++) {
+          if (h >= DAY_KEYS[i].h && h <= DAY_KEYS[i + 1].h) { k0 = DAY_KEYS[i]; k1 = DAY_KEYS[i + 1]; break; }
+        }
+        const f = (h - k0.h) / Math.max(0.001, k1.h - k0.h);
+        const lerpCol = (target, a, b) => target.copy(_cA.set(a)).lerp(_cB.set(b), f);
+        lerpCol(skyMat.uniforms.topColor.value, k0.top, k1.top);
+        lerpCol(skyMat.uniforms.midColor.value, k0.mid, k1.mid);
+        lerpCol(skyMat.uniforms.horizonColor.value, k0.hor, k1.hor);
+        lerpCol(skyMat.uniforms.sunColor.value, k0.sun, k1.sun);
+        lerpCol(oceanUniforms.uSunColor.value, k0.sun, k1.sun);
+        lerpCol(scene.fog.color, k0.fog, k1.fog);
+        scene.fog.density = k0.fd + (k1.fd - k0.fd) * f;
+        hemiLight.intensity = k0.hi + (k1.hi - k0.hi) * f;
+        sunLight.intensity = k0.si + (k1.si - k0.si) * f;
+        const ang = ((h - 6) / 12) * Math.PI;
+        const sx = Math.cos(ang) * 165, sy = Math.max(22, Math.abs(Math.sin(ang)) * 135), sz = -90;
+        sunLight.position.set(sx, sy, sz);
+        skyMat.uniforms.sunDir.value.set(sx, sy, sz).normalize();
+        oceanUniforms.uSunDir.value.set(sx, sy, sz).normalize();
+        const nf = k0.nf + (k1.nf - k0.nf) * f;
+        cityEmissiveMats.forEach((m) => (m.emissiveIntensity = 0.08 + nf * 0.65));
+        lampBulbMat.emissiveIntensity = 0.35 + nf * 1.65;
+        const hh = String(Math.floor(h)).padStart(2, '0');
+        const mm = String(Math.floor((h % 1) * 60)).padStart(2, '0');
+        document.getElementById('clockPill').textContent = (h >= 6 && h < 19 ? '☀️ ' : '🌙 ') + hh + ':' + mm;
+        document.getElementById('timeBtn').textContent = h >= 17.5 && h < 20.5 ? '🌅 Gün Batımı' : (h >= 6 && h < 17.5 ? '🌴 Gündüz' : '🌃 Gece');
+      }
       function getGroundY(x, z) {
         if (x >= 130 && x <= 166 && z >= 26.25 && z <= 33.75) return 0.58; // Elevated Ocean Beach Pier
         return 0;
@@ -729,7 +906,8 @@
         keys[e.code] = true;
         if (!state.started) return;
         if (e.code === 'KeyF' || e.code === 'KeyE') toggleVehicle();
-        if (e.code === 'KeyT') applyTimePreset(timeIdx + 1);
+        if (e.code === 'KeyT') { state.dayHour = (state.dayHour + 6) % 24; updateDayNight(state.dayHour); }
+        if (e.code === 'Escape' || e.code === 'KeyP') togglePause();
         if (e.code === 'KeyH' && state.inCar) AudioFX.playHorn();
         if (e.code === 'KeyR') { const on = AudioFX.toggleRadio(); document.getElementById('radioBtn').textContent = on ? '📻 Synth' : '📻 Kapalı'; }
         if (e.code === 'KeyM') { const m = AudioFX.toggleMute(); document.getElementById('muteBtn').textContent = m ? '🔇' : '🔊'; }
@@ -750,7 +928,22 @@
         document.getElementById('touchControls').classList.add('active');
         updateMissionBeacon(); showSubtitle(MISSIONS[0].line, 5200); AudioFX.playChime(440, 0.3, 'triangle', 0.08);
       });
-      document.getElementById('timeBtn').addEventListener('click', () => applyTimePreset(timeIdx + 1));
+      document.getElementById('timeBtn').addEventListener('click', () => { state.dayHour = (state.dayHour + 6) % 24; updateDayNight(state.dayHour); });
+      document.getElementById('pauseBtn').addEventListener('click', () => togglePause());
+      document.getElementById('resumeBtn').addEventListener('click', () => togglePause(false));
+      document.getElementById('pauseRestartBtn').addEventListener('click', () => { togglePause(false); resetGame(); });
+      document.getElementById('touchHorn').addEventListener('click', () => { AudioFX.init(); if (state.inCar) AudioFX.playHorn(); });
+      document.querySelectorAll('[data-platform]').forEach((b) => b.addEventListener('click', () => setPlatformMode(b.dataset.platform)));
+      document.querySelectorAll('[data-hour]').forEach((b) => b.addEventListener('click', () => {
+        state.dayHour = Number(b.dataset.hour);
+        updateDayNight(state.dayHour);
+      }));
+      document.getElementById('autoCycleBtn').addEventListener('click', (e) => {
+        state.autoCycle = !state.autoCycle;
+        e.currentTarget.textContent = '⏳ Otomatik Döngü: ' + (state.autoCycle ? 'AÇIK' : 'KAPALI');
+        e.currentTarget.classList.toggle('active', state.autoCycle);
+      });
+      updateDayNight(state.dayHour);
       document.getElementById('radioBtn').addEventListener('click', () => { const on = AudioFX.toggleRadio(); document.getElementById('radioBtn').textContent = on ? '📻 Synth' : '📻 Kapalı'; });
       document.getElementById('muteBtn').addEventListener('click', () => { const m = AudioFX.toggleMute(); document.getElementById('muteBtn').textContent = m ? '🔇' : '🔊'; });
       document.getElementById('restartBtn').addEventListener('click', resetGame);
@@ -799,7 +992,11 @@
           camera.position.set(playerCar.x + Math.sin(t * 0.22) * 28, 13 + Math.sin(t * 0.3) * 3, playerCar.z + Math.cos(t * 0.22) * 28);
           camera.lookAt(playerCar.x - 10, 4, playerCar.z); renderer.render(scene, camera); return;
         }
-        if (state.over) { AudioFX.updateLoops(dt, 0, false, 0, t); renderer.render(scene, camera); return; }
+        if (state.over || state.paused) { AudioFX.updateLoops(dt, 0, false, 0, t); renderer.render(scene, camera); return; }
+        if (state.autoCycle) {
+          state.dayHour = (state.dayHour + dt * 0.14) % 24;
+          updateDayNight(state.dayHour);
+        }
 
         const fwd = (keys['KeyW'] || keys['ArrowUp'] ? 1 : 0) - (keys['KeyS'] || keys['ArrowDown'] ? 1 : 0);
         const turn = (keys['KeyA'] || keys['ArrowLeft'] ? 1 : 0) - (keys['KeyD'] || keys['ArrowRight'] ? 1 : 0);
@@ -829,7 +1026,9 @@
           const dist = boost && fwd > 0 ? 13.5 : 11.2;
           camPosTarget.set(car.x - Math.sin(car.heading) * dist, 5.2 + Math.abs(car.speed) * 0.03, car.z - Math.cos(car.heading) * dist);
           camLookTarget.set(car.x + Math.sin(car.heading) * 4, 1.4, car.z + Math.cos(car.heading) * 4);
-          document.getElementById('speedVal').textContent = Math.round(Math.abs(car.speed) * 3.8);
+          const kmh = Math.round(Math.abs(car.speed) * 3.8);
+          document.getElementById('speedVal').textContent = kmh;
+          document.getElementById('gearTag').textContent = car.speed < -0.6 ? 'R' : (kmh < 2 ? 'N' : Math.min(5, Math.floor(kmh / 36) + 1));
           document.getElementById('interactHint').classList.remove('show');
         } else {
           const spd = boost ? 11.5 : 6.8; state.pHeading += turn * 2.6 * dt;
@@ -951,6 +1150,8 @@
         document.getElementById('cashVal').textContent = '$' + state.cash.toLocaleString('tr-TR');
         document.getElementById('districtBadge').textContent = getDistrict(state.px, state.pz);
         document.getElementById('hpBar').style.width = `${state.hp}%`;
+        document.getElementById('dmgVignette').style.opacity = state.hp < 45 ? String(((45 - state.hp) / 45) * (0.55 + Math.sin(t * 7) * 0.25)) : '0';
+        saveBestCash();
         document.getElementById('nitroBar').style.width = `${state.nitro}%`;
         document.querySelectorAll('#wantedStars .star').forEach((s, i) => { s.classList.toggle('on', i < state.wanted); s.classList.toggle('flash', i < state.wanted); });
         AudioFX.updateLoops(dt, state.inCar ? Math.abs(state.activeCar.speed) : 0, state.inCar, state.wanted, t);
