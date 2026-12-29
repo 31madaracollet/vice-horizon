@@ -2,7 +2,7 @@
 
 GTA VI / Leonida & Vice City atmosferinden esinlenen, **Three.js**, **özel GLSL shader'lar** ve **Web Audio API** ile geliştirilmiş açık kaynak 3B açık dünya tarayıcı oyunu.
 
-**Canlı Demo:** [vice-horizon.vercel.app](https://vice-horizon.vercel.app)
+**Canlı Demo:** [vice-horizon-flax.vercel.app](https://vice-horizon-flax.vercel.app)
 
 ## Özellikler
 - **5 Bölge:** Ocean Beach, Downtown Vice, Port Vice City, Peacock Estates ve Grassrivers
@@ -27,3 +27,14 @@ GTA VI / Leonida & Vice City atmosferinden esinlenen, **Three.js**, **özel GLSL
 
 ## Lisans
 MIT License — katkılara ve fork'lara tamamen açıktır.
+
+## 9 Terim Yükseltmesi
+- **Collision:** Katı zemin, iskele yüksekliği (`getGroundY`) ve bina çarpışma çözümü
+- **Gravity Scale:** Gerçek yerçekimi ölçeğiyle (`2.6x`) tok zıplama/düşüş hissi
+- **Coyote Time:** İskele kenarından düştükten sonra `0.14s` affedici zıplama penceresi
+- **Squash and Stretch:** Zıplama anında uzama ve inişte esnek sıkışma animasyonu
+- **Tileset:** Prosedürel asfalt, kum ve ahşap iskele doku haritaları
+- **Parallax:** Uzak ufukta çok katmanlı silüet adalar ve gökdelen derinliği
+- **Global Illumination:** Sıcak gün batımı, cyan sahil ve magenta şehir sıçrama ışıkları
+- **Screen Shake:** Çarpışma, ağır iniş ve nitro anlarında kamera sarsıntısı
+- **Inverse Kinematics (IK):** Oyuncu karakteri için iki eklemli analitik bacak/diz IK ve kıyıda yürüyen dev neon robot
